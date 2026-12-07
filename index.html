@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="same-origin" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Diamondz420 &mdash; 14.04</title>
+    <link rel="icon" href="data:," />
+    <style>
+      html, body { margin: 0; min-height: 100%; background: #100609; color: #ffe0e5;
+        font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+      #wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 40px; }
+      h1 { font-size: 20px; letter-spacing: .12em; margin: 0 0 4px; }
+      h1 span { color: #ff334f; }
+      p { color: #e39aa6; }
+      .card { border: 1px solid #702033; border-radius: 13px; padding: 16px 18px;
+        margin: 16px 0; background: linear-gradient(145deg,#300d17,#18080d); }
+      .card h2 { font-size: 15px; margin: 0 0 6px; }
+      a.go { display: inline-block; margin-top: 10px; padding: 12px 20px; border-radius: 10px;
+        background: #ff334f; color: #fff; font-weight: 700; text-decoration: none;
+        letter-spacing: .05em; }
+      a.safe { background: #2f8f5b; }
+      a.lab { background: #3d5afe; }
+      .small { font-size: 12px; color: #b56a79; }
+      code { color: #f0b9c2; }
+    </style>
+  </head>
+  <body>
+    <div id="wrap">
+      <h1>DIAMONDZ420 <span>14.04</span></h1>
+      <p>Three deliberate steps. Nothing touches kernel memory until step&nbsp;3.</p>
+
+      <div class="card">
+        <h2>1 &mdash; Route lab (run this first)</h2>
+        <p class="small">Builds the WebKit primitive, then probes every candidate
+          kernel device and prints a table of <code>open OK</code> /
+          <code>kqfilter OK</code>. On 14.04 the old device node is absent from
+          the renderer sandbox, so this finds the replacement device the kernel stage
+          will use. It fires no trigger and writes no kernel byte.</p>
+        <a class="go lab" href="jb.html?log=1&amp;afterglow=lab&amp;v=1404v4">Run route lab</a>
+      </div>
+
+      <div class="card">
+        <h2>2 &mdash; Safe probe</h2>
+        <p class="small">Builds the WebKit primitive, resolves libkernel stubs,
+          verifies every libc gadget byte-for-byte, and checks the 14.04 UAF route
+          (device or pipe+dup). It fires no trigger and writes no kernel byte.
+          A wrong userland offset stops with <code>GADGET-BAD</code>.</p>
+        <a class="go safe" href="jb.html?log=1&amp;afterglow=probe&amp;v=1404v4">Run safe probe</a>
+      </div>
+
+      <div class="card">
+        <h2>3 &mdash; Live run (kernel + HEN)</h2>
+        <p class="small">Only after step&nbsp;1 or&nbsp;2 passes. This is the real
+          kernel stage. It uses the 14.04 kernel table and the official
+          <code>hen1404.bin</code>. Still experimental: the 14.04 kernel bug is not
+          publicly confirmed reachable.</p>
+        <a class="go" href="jb.html?log=1&amp;afterglow=run&amp;mode=kpstep&amp;g=drain:16&amp;g=drainsz:0x4000&amp;v=1404v4">Run live (HEN)</a>
+      </div>
+
+      <div class="card">
+        <h2>Extra &mdash; DCE / kevent filter probe (read-only)</h2>
+        <p class="small">Opens <code>/dev/dce</code>, then sweeps every private
+          <code>kevent</code> filter id (&minus;12&hellip;&minus;47, plus the
+          Hx1400 default &minus;18) and lists the ids the kernel accepts. Private
+          filters are numbered in registration order, so 14.04 may have moved the
+          one the dce lane needs. It builds the WebKit primitive, disarms each
+          kqueue before closing anything, writes no kernel byte and patches no
+          text. This is the empirical check, not a jailbreak.</p>
+        <a class="go" style="background:#3d5afe" href="jb.html?log=1&amp;afterglow=dceprobe&amp;v=1404v4">Run DCE probe</a>
+      </div>
+
+      <div class="card">
+        <h2>Tester &mdash; weak link scanner</h2>
+        <p class="small">Census pass. Builds the WebKit primitive, then maps the
+          answer surface this process can reach: <code>/dev</code> nodes,
+          <code>open</code>/<code>ioctl</code> answers, the custom families
+          (92/100/165/568/652), kqueue, socket, sysctl by name and the blockpool
+          pair. Anything that answers outside the expected errno set prints as
+          <code>WEAK</code> and is repeated in the tail under
+          <code>=== CENSUS DONE ===</code>. Zero writes, no trigger.</p>
+        <a class="go lab" href="jb.html?log=1&amp;afterglow=tester&amp;v=1404v9">Run link tester</a>
+      </div>
+
+      <p class="small">If a step fails in WebKit, nothing was spent &mdash; reopen
+        the browser and try again. Do not run the live step with unsaved work on
+        the console.</p>
+    </div>
+  </body>
+</html>

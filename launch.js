@@ -1,0 +1,59 @@
+(function () {
+  "use strict";
+
+  const COUNTDOWN_SEC = 0; 
+  let DEST = "launch.html?v=hen1404-v2&log=1&afterglow=run&mode=kpstep&g=drain:16&g=drainsz:0x4000";
+
+  // ?lab=1 opens the self-diagnosing route lab instead of a live run.
+  // ?route=dev&dev=/dev/x&filt=read pins a winning route for the real run.
+  const qs = new URLSearchParams(location.search);
+  const labMode = !!qs.get("lab");
+  if (labMode) DEST = DEST.replace("afterglow=run", "afterglow=lab");
+  const dceMode = !!qs.get("dce");
+  if (dceMode) DEST = DEST.replace("afterglow=run", "afterglow=dceprobe");
+  ["route", "dev", "filt"].forEach(function (k) {
+    const vv = qs.get(k);
+    if (vv) DEST += "&" + k + "=" + encodeURIComponent(vv);
+  });
+
+  const countEl = document.getElementById("count"); 
+  const content = document.querySelector(".content");
+
+  function guardOk() {
+    return true; 
+  }
+
+  
+  const btn = document.createElement("button");
+  btn.id = "startBtn";
+  btn.textContent = "LAUNCH PHANTOMHEN";
+  btn.style.display = "none"; 
+  if (content) content.appendChild(btn);
+
+  
+  function go() {
+    if (countEl) countEl.textContent = "[ PHANTOMHEN LAUNCHING ]";
+    if (btn) btn.disabled = true;
+    location.href = DEST;
+  }
+
+  
+  if (!guardOk()) {
+    if (countEl) countEl.textContent = "[ ACCESS DENIED — NAVIGATE FROM ROOT ]";
+    return; 
+  }
+
+  
+  btn.style.display = "";
+  btn.addEventListener("click", function () {
+    go();
+  });
+
+  
+  if (countEl) countEl.textContent =
+    (labMode
+      ? "Route lab ready. Probes devices on the console and prints a route table."
+      : dceMode
+        ? "DCE probe ready. Sweeps /dev/dce kevent filter ids (read-only)."
+        : "PhantomHEN ready. 14.04 kernel exploit loaded. Click to begin.");
+})();
