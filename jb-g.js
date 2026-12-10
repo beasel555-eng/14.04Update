@@ -1003,9 +1003,12 @@ let allDone = false,
     if (params.get("afterglow")) {
       
       try {
-        const AG_URL = params.get("ag") === "aio"
+        const AG_PICK = params.get("ag");
+        const AG_URL = AG_PICK === "aio"
           ? "./aio-g.js?v=aio-1404-2"
-          : "./afterglow-g.js?v=dce-single-4";
+          : AG_PICK === "apm"
+            ? "./apm-g.js?v=apm-1404-1"
+            : "./afterglow-g.js?v=dce-single-4";
         const ag = await import(AG_URL);
         
         const agCtx = {

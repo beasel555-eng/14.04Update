@@ -57,22 +57,24 @@
           see whether the media-pack WebKit offsets are real on this console.
           It fires no trigger and writes no kernel byte. A wrong userland offset
           stops with <code>GADGET-BAD</code>.</p>
-        <a class="go safe" href="jb.html?log=1&amp;afterglow=probe&amp;fw=14.04&amp;v=1404v11">Run safe probe</a>
+        <a class="go safe" href="jb.html?log=1&amp;afterglow=probe&amp;fw=14.04&amp;ag=apm&amp;v=1404v11">Run safe probe</a>
       </div>
 
       <div class="card">
         <h2>3 &mdash; Live run (kernel + HEN)</h2>
         <p class="small">Only after step&nbsp;2 passes. This is the real kernel
-          stage. The <b>/dev/dce door is the primary route</b>: open the node
-          once, arm a private kevent filter, close <b>that same fd</b> (the only
-          close that detaches the knote), spray, re-arm. The earlier misses were
-          the two-fd close, not the door. The media-pack <b>pipe route</b>
-          (<code>route=pipe</code>, short link <code>/rp</code>) stays as the
-          fallback. Either way it loads the 14.04 kernel table plus the official
-          <code>hen1404.bin</code>. <code>fw=14.04</code> is forced in the link so
-          the media-player delivery path does not depend on the user agent.
-          Still experimental.</p>
-        <a class="go" href="jb.html?log=1&amp;afterglow=run&amp;fw=14.04&amp;ag=aio&amp;v=gh1404">Run 14.04 AIO (HEN)</a>
+          stage. The primary route is now the <b>/dev/apm two-open anchor</b>:
+          open a numbered unit, arm a kevent on it, open the <b>same unit a
+          second time</b>, close only that second fd so the shared cdev softc is
+          freed while the watched knote survives, spray the 104-byte object,
+          re-arm. The watched fd stays open; closing it would detach the knote.
+          The old AIO/pipe lane is still here for comparison (short link
+          <code>/ai</code>). Either way it loads the 14.04 kernel table plus the
+          official <code>hen1404.bin</code>. <code>fw=14.04</code> is forced in
+          the link so the media-player delivery path does not depend on the user
+          agent. Still experimental.</p>
+        <a class="go" href="jb.html?log=1&amp;afterglow=run&amp;fw=14.04&amp;ag=apm&amp;v=gh1404apm">Run 14.04 APM (HEN)</a>
+        <a class="go lab" href="jb.html?log=1&amp;afterglow=run&amp;fw=14.04&amp;ag=aio&amp;v=gh1404">AIO lane (old)</a>
       </div>
 
       <div class="card">
