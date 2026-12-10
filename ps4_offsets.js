@@ -658,7 +658,8 @@ PS4["14.04"] = Object.assign({}, PS4["14.02"], {
     "webkit=libkernel-stubs-seeded-from-13.52-table (35/35; same RVAs confirmed identical across 11.50/12.00/13.00/13.50/13.52) " +
     "kernel=afterglow-1404 (data-offsets-DUMP-VERIFIED-2026-12-04 via yxbxO/ps4-14.04-kernel-dump@sha256:02a24fef, " +
     "func-prologues-10/10-PASS hook-sites-8/8-PASS xfast_syscall-CONFIRMED .text-patches-CARRIED-from-14.02-UNVERIFIED) " +
-    "payload=hen1404.bin (primary) | hen1402_184.bin (fallback)",
+    "payload=hen1404.bin (primary) | hen1402_184.bin (legacy, not selected on 14.04) " +
+    "14.02-entry=REPLACED-BY-THIS-TABLE (PS4[\"14.02\"] aliases PS4[\"14.04\"])",
 
   
   
@@ -708,6 +709,11 @@ PS4["14.04"] = Object.assign({}, PS4["14.02"], {
   k_prison0:   0x0111fa18,  
   k_rootvnode: 0x02136e90,  
   k_sysent:    0x01102b70,  
+
+  
+  k1404_copyin:               0x002b8820,
+  k1404_copyout:              0x002bdbc0,
+  k1404_setuid:               0x000c3000,
 
   
   k1404_allproc:              0x01b28538,
@@ -811,3 +817,10 @@ PS4["14.04"] = Object.assign({}, PS4["14.02"], {
   k1404_proc_p_comm_offset:              0x00000454,
   k1404_proc_path_offset:                0x00000474,
 });
+
+// DM14.04 targets firmware 14.04 only, so the legacy "14.02" entry is
+// replaced by the 14.04 table.  A spoofed/absent UA that resolves to 14.02
+// (or any ?fw=14.02 request) now receives the 14.04 WebKit + kernel offsets
+// instead of the old 14.02 values.  Nothing is copied: the same object is
+// shared, so both keys always hold identical data.
+PS4["14.02"] = PS4["14.04"];

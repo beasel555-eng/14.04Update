@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="same-origin" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Diamondz420 &mdash; Downloads</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --bg: #100609;
+        --panel: #2a0c14;
+        --sunk: #210a10;
+        --line: #702033;
+        --fg: #ffe0e5;
+        --bright: #fff5f6;
+        --dim: #e39aa6;
+        --faint: #b56a79;
+        --ok: #ff334f;
+        --accent: #6d5cff;
+        --accent2: #3d5afe;
+        --sans: "Segoe UI", system-ui, sans-serif;
+        --mono: Consolas, "DejaVu Sans Mono", monospace;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0; padding: 0; min-height: 100%;
+        background: var(--bg); color: var(--fg);
+        font: 15px/1.45 var(--sans);
+      }
+      #brand {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        padding: 12px 10px;
+        border-bottom: 1px solid #8f263c;
+        background: linear-gradient(180deg, #350d18, #210a10);
+      }
+      #brand .jewel {
+        width: 22px; height: 22px; flex: 0 0 auto;
+        transform: rotate(45deg);
+        border-radius: 4px;
+        background: linear-gradient(135deg, var(--accent), var(--ok));
+        box-shadow: 0 0 14px rgba(109, 92, 255, .55), 0 0 22px rgba(255, 51, 79, .35);
+        border: 1px solid rgba(255, 255, 255, .35);
+      }
+      #brand b {
+        color: var(--bright); font-size: 16px; font-weight: 700;
+        letter-spacing: .14em; text-shadow: 0 0 14px rgba(255, 51, 79, .5);
+      }
+      #brand b span { color: var(--ok); }
+      #wrap { max-width: 760px; margin: 0 auto; padding: 26px 18px 56px; }
+      h1 { margin: 0 0 4px; font-size: 22px; letter-spacing: .06em; }
+      .lede { margin: 0 0 26px; color: var(--dim); font-size: 13px; }
+      h2 {
+        margin: 30px 0 12px; font-size: 13px; letter-spacing: .18em;
+        text-transform: uppercase; color: var(--faint);
+      }
+      h2:first-of-type { margin-top: 0; }
+
+      /* payload cards */
+      .list { display: grid; gap: 12px; }
+      .row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        background: linear-gradient(145deg, #300d17, #18080d);
+      }
+      .row .name {
+        display: flex; align-items: center; gap: 10px;
+        font-family: var(--mono); font-size: 14px; color: var(--bright);
+        word-break: break-all;
+      }
+      .row .name .dot {
+        width: 8px; height: 8px; flex: 0 0 auto; transform: rotate(45deg);
+        background: var(--accent); box-shadow: 0 0 8px var(--accent);
+      }
+      .row .meta { margin-top: 3px; color: var(--faint); font-size: 12px; }
+      .row .meta .sz { color: var(--dim); font-family: var(--mono); }
+
+      a.dl {
+        display: inline-block; white-space: nowrap;
+        padding: 11px 18px; border-radius: 10px;
+        background: var(--ok); color: #fff;
+        font-weight: 700; font-size: 13px; letter-spacing: .04em;
+        text-decoration: none; border: 1px solid #ff526b;
+        transition: transform .08s ease, box-shadow .15s ease, background .15s ease;
+      }
+      a.dl:hover, a.dl:focus {
+        background: #ff4761; outline: none;
+        box-shadow: 0 0 18px rgba(255, 51, 79, .45);
+        transform: translateY(-1px);
+      }
+      a.dl.alt { background: var(--accent2); border-color: #6d7bff; }
+      a.dl.alt:hover, a.dl.alt:focus {
+        background: #506cff; box-shadow: 0 0 18px rgba(61, 90, 254, .5);
+      }
+      a.dl.ghost {
+        background: transparent; color: var(--dim);
+        border: 1px solid var(--line); font-weight: 600;
+      }
+      a.dl.ghost:hover, a.dl.ghost:focus {
+        color: var(--bright); border-color: #a43a50; box-shadow: none;
+      }
+
+      /* patch-set grid */
+      .patches {
+        display: grid; gap: 8px; margin: 0; padding: 0; list-style: none;
+        grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+      }
+      .patches a {
+        display: flex; align-items: center; justify-content: center; gap: 7px;
+        padding: 12px 8px;
+        border: 1px solid var(--line); border-radius: 11px;
+        background: var(--panel);
+        color: var(--bright); text-decoration: none;
+        font-family: var(--mono); font-size: 13px; letter-spacing: .04em;
+        transition: border-color .15s ease, background .15s ease, transform .08s ease;
+      }
+      .patches a::before {
+        content: ""; width: 7px; height: 7px; transform: rotate(45deg);
+        background: var(--accent); box-shadow: 0 0 7px var(--accent);
+      }
+      .patches a:hover, .patches a:focus {
+        border-color: var(--accent2); background: #2c1233;
+        outline: none; transform: translateY(-1px);
+      }
+      .patches a .b { color: var(--faint); font-size: 10px; }
+
+      .docs { display: flex; flex-wrap: wrap; gap: 10px; }
+
+      .small { margin-top: 30px; font-size: 12px; color: var(--faint); }
+      .small a { color: var(--dim); }
+      .back {
+        display: inline-block; margin-top: 22px; color: var(--faint);
+        font-size: 12px; text-decoration: none; letter-spacing: .06em;
+      }
+      .back:hover { color: var(--bright); }
+      @media (max-width: 460px) {
+        .row { grid-template-columns: 1fr; }
+        a.dl { width: 100%; text-align: center; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="brand"><span class="jewel"></span><b>DIAMONDZ<span>420</span></b></div>
+    <main id="wrap">
+      <h1>Downloads</h1>
+      <p class="lede">
+        Payloads and kernel patch sets. Every file is static and served straight
+        from this repository &mdash; no scripts run here.
+      </p>
+
+      <h2>Payloads</h2>
+      <div class="list">
+        <div class="row">
+          <div>
+            <div class="name"><span class="dot"></span>hen1404.bin</div>
+            <div class="meta">ps4-hen for firmware <b>14.04</b> &middot; <span class="sz">286.7 KB</span></div>
+          </div>
+          <a class="dl" href="hen1404.bin" download="hen1404.bin">Download</a>
+        </div>
+        <div class="row">
+          <div>
+            <div class="name"><span class="dot"></span>hen1402_184.bin</div>
+            <div class="meta">ps4-hen <b>182</b> for 14.02 &middot; <span class="sz">746.2 KB</span></div>
+          </div>
+          <a class="dl" href="hen1402_184.bin" download="hen1402_184.bin">Download</a>
+        </div>
+        <div class="row">
+          <div>
+            <div class="name"><span class="dot"></span>hen.bin</div>
+            <div class="meta">ps4-hen, pre-patched build &middot; <span class="sz">490.2 KB</span></div>
+          </div>
+          <a class="dl" href="hen.bin" download="hen.bin">Download</a>
+        </div>
+        <div class="row">
+          <div>
+            <div class="name"><span class="dot"></span>goldhen.bin</div>
+            <div class="meta">GoldHEN payload &middot; <span class="sz">291.8 KB</span></div>
+          </div>
+          <a class="dl alt" href="goldhen.bin" download="goldhen.bin">Download</a>
+        </div>
+      </div>
+
+      <h2>Kernel patch sets</h2>
+      <ul class="patches">
+        <li><a href="patchset-1200.bin" download="patchset-1200.bin">12.00 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1202.bin" download="patchset-1202.bin">12.02 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1250.bin" download="patchset-1250.bin">12.50 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1252.bin" download="patchset-1252.bin">12.52 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1300.bin" download="patchset-1300.bin">13.00 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1302.bin" download="patchset-1302.bin">13.02 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1304.bin" download="patchset-1304.bin">13.04 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1350.bin" download="patchset-1350.bin">13.50 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1352.bin" download="patchset-1352.bin">13.52 <span class="b">632 B</span></a></li>
+        <li><a href="patchset-1400.bin" download="patchset-1400.bin">14.00 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1402.bin" download="patchset-1402.bin">14.02 <span class="b">641 B</span></a></li>
+        <li><a href="patchset-1404.bin" download="patchset-1404.bin">14.04 <span class="b">641 B</span></a></li>
+        <li><a href="patchset.bin" download="patchset.bin">generic <span class="b">641 B</span></a></li>
+      </ul>
+
+      <h2>Documentation</h2>
+      <div class="docs">
+        <a class="dl ghost" href="README.md" download="README.md">README.md</a>
+        <a class="dl ghost" href="TECHNICAL.md" download="TECHNICAL.md">TECHNICAL.md</a>
+        <a class="dl ghost" href="LICENSE" download="LICENSE">LICENSE</a>
+      </div>
+
+      <p class="small">
+        Right-click (or long-press) any button and choose &ldquo;Save link as&rdquo;
+        if your browser opens the file instead of saving it. This page is
+        read-only &mdash; it never loads a script and never touches the console.
+      </p>
+      <a class="back" href="index.html">&larr; back to the exploit page</a>
+    </main>
+  </body>
+</html>

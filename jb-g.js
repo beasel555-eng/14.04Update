@@ -1,7 +1,7 @@
-import { establishPrimitive } from "./core.js?v=1404-ready";
-import { installWindowP, pairStatus } from "./mem.js?v=1404-ready";
-import { int64 } from "./int64.js?v=1404-ready";
-import { offsetsFor, PS4 } from "./ps4_offsets.js?v=1404-ready";
+import { establishPrimitive } from "./core.js?v=1404-nodev2";
+import { installWindowP, pairStatus } from "./mem.js?v=1404-nodev2";
+import { int64 } from "./int64.js?v=1404-nodev2";
+import { offsetsFor, PS4 } from "./ps4_offsets.js?v=1404-nodev4";
 
 const outEl = document.getElementById("out");
 const stateEl = document.getElementById("state");
@@ -10,6 +10,18 @@ let passCount = 0,
   failCount = 0;
 let armedEver = false;
 const params = new URLSearchParams(location.search);
+
+// Firmware override for the media-player / MKV delivery path, where the
+// user agent does not always carry the firmware string.  ?fw=14.04 / ?fw=1404
+// forces this tree's 14.04 table; ?fw=14.02 / ?fw=1402 keeps the legacy one.
+const FW_OVERRIDE = (function () {
+  const raw = String(params.get("fw") || params.get("fwv") || params.get("firmware") || "")
+    .toLowerCase().replace(/_/g, ".").replace(/^ps4[\/ .-]*/, "");
+  if (raw === "14.04" || raw === "1404") return "14.04";
+  if (raw === "14.02" || raw === "1402") return "14.02";
+  return null;
+})();
+
 
 let lastMark = Date.now();
 let retryShown = false;
@@ -310,9 +322,13 @@ let allDone = false,
   const opened = [];
   let closeFd = null;
   try {
-    const { key, off } = offsetsFor(navigator.userAgent);
+    let { key, off } = offsetsFor(navigator.userAgent);
+    if (FW_OVERRIDE) {
+      key = FW_OVERRIDE;
+      off = PS4[FW_OVERRIDE] || off;
+    }
     mark("BUILD", "jb=skipjb2 base=ef1670a");
-    mark("FW", key || "(not a PS4 UA)");
+    mark("FW", (key || "(not a PS4 UA)") + (FW_OVERRIDE ? " (forced ?fw=)" : ""));
     if (!off) {
       
       try {
@@ -988,8 +1004,8 @@ let allDone = false,
       
       try {
         const AG_URL = params.get("ag") === "aio"
-          ? "./aio-g.js?v=aio-1404-1"
-          : "./afterglow-g.js?v=tester-1";
+          ? "./aio-g.js?v=aio-1404-2"
+          : "./afterglow-g.js?v=dce-single-4";
         const ag = await import(AG_URL);
         
         const agCtx = {

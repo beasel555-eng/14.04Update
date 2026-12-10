@@ -64,6 +64,33 @@ class Handler(SimpleHTTPRequestHandler):
 
     CACHEABLE = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
 
+    # Short links so the console URL is easy to type on the PS4 pad.
+    SHORT = {
+        "/a": "jb.html?log=1&afterglow=run&fw=14.04&ag=aio",
+        "/r": "jb.html?log=1&afterglow=run&fw=14.04&mode=kpstep&g=drain:16&g=drainsz:0x4000&route=dce",
+        "/rp": "jb.html?log=1&afterglow=run&fw=14.04&mode=kpstep&g=drain:16&g=drainsz:0x4000&route=pipe",
+        "/rd": "jb.html?log=1&afterglow=run&fw=14.04&mode=kpstep&g=drain:16&g=drainsz:0x4000&route=dce",
+        "/p": "jb.html?log=1&afterglow=probe&fw=14.04",
+        "/l": "jb.html?log=1&afterglow=lab&fw=14.04",
+        "/d": "jb.html?log=1&afterglow=dceprobe&fw=14.04",
+        "/t": "jb.html?log=1&afterglow=tester&fw=14.04",
+    }
+
+    def do_GET(self):
+        raw = self.path
+        path = raw.split("?")[0].rstrip("/") or "/"
+        target = self.SHORT.get(path)
+        if target:
+            qs = raw.split("?", 1)[1] if "?" in raw else ""
+            if qs:
+                target += ("&" if "?" in target else "?") + qs
+            self.send_response(302)
+            self.send_header("Location", target)
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return
+        super().do_GET()
+
     def end_headers(self):
         p = self.path.split("?")[0].lower()
         if p.endswith(self.CACHEABLE):
@@ -77,29 +104,52 @@ class Handler(SimpleHTTPRequestHandler):
         super().end_headers()
 
     def do_POST(self):
-        path = self.path.split("?")[0]
+        path, _, qs = self.path.partition("?")
         if path != "/log":
             self.send_response(404)
             self.end_headers()
             return
+        # ?sink=name sends one machine's stream to its own file, so a second
+        # console's run never lands in the host's latest.log.
+        sink = ""
+        if qs:
+            for pair in qs.split("&"):
+                k, _, v = pair.partition("=")
+                if k in ("sink", "as"):
+                    sink = v.strip().lower()
+        sink = "".join(ch for ch in sink if ch.isalnum() or ch in "_-")[:24]
         try:
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             n = 0
+        if n > 1024 * 1024:
+            self.send_response(413)
+            self.end_headers()
+            return
         data = self.rfile.read(n) if n > 0 else b""
         try:
             text = data.decode("utf-8", "replace")
         except Exception:
             text = ""
         if text:
-            with lock:
-                fn = session_file()
-                with open(fn, "a", encoding="utf-8") as f:
-                    f.write(text)
-                with open(latest_path, "a", encoding="utf-8") as f:
-                    f.write(text)
-            sys.stdout.write(text)
-            sys.stdout.flush()
+            if sink:
+                fn = os.path.join(LOGDIR, "remote-%s.log" % sink)
+                if os.path.getsize(fn) < 16 * 1024 * 1024 if os.path.exists(fn) else True:
+                    with lock:
+                        os.makedirs(LOGDIR, exist_ok=True)
+                        with open(fn, "a", encoding="utf-8") as f:
+                            f.write(text)
+                    sys.stdout.write("[%s] %s" % (sink, text))
+                    sys.stdout.flush()
+            else:
+                with lock:
+                    fn = session_file()
+                    with open(fn, "a", encoding="utf-8") as f:
+                        f.write(text)
+                    with open(latest_path, "a", encoding="utf-8") as f:
+                        f.write(text)
+                sys.stdout.write(text)
+                sys.stdout.flush()
         self.send_response(204)
         self.send_header("Cache-Control", "no-store")
         self.end_headers()

@@ -16,7 +16,7 @@
   if (window.__loghook) return;
   window.__loghook = true;
 
-  var POST_URL = '/log';
+  var POST_URL = (typeof window !== 'undefined' && window.LOG_SINK) ? window.LOG_SINK : '/log';
   var FLUSH_MS = 400;
   var MAX_FAILS = 4;
   var TARGETS = ['out', 'console', 'log', 'scr', 'early'];

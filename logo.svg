@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Diamond Mods">
+  <g fill="#ffcf4d" fill-opacity="0.10" stroke="#ffcf4d" stroke-width="3.5"
+     stroke-linejoin="round" stroke-linecap="round">
+    <!-- outer gem -->
+    <path d="M100 12 L162 66 L100 188 L38 66 Z"/>
+    <!-- table + crown facets -->
+    <path d="M38 66 H162"/>
+    <path d="M100 12 L70 66 L100 188"/>
+    <path d="M100 12 L130 66 L100 188"/>
+    <path d="M70 66 L100 12 L130 66"/>
+  </g>
+  <!-- monogram -->
+  <text x="100" y="57" text-anchor="middle"
+        font-family="Segoe UI, Arial, sans-serif" font-size="28" font-weight="700"
+        letter-spacing="3" fill="#ffcf4d" fill-opacity="0.9">DM</text>
+  <!-- sparkle -->
+  <g stroke="#ffe9a8" stroke-width="3" stroke-linecap="round" opacity="0.85">
+    <path d="M150 28 v14 M143 35 h14"/>
+    <path d="M172 44 v8 M168 48 h8"/>
+  </g>
+</svg>

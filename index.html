@@ -10,22 +10,24 @@
     <title>Diamondz420 &mdash; 14.04</title>
     <link rel="icon" href="data:," />
     <style>
-      html, body { margin: 0; min-height: 100%; background: #100609; color: #ffe0e5;
-        font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
+      html, body { margin: 0; min-height: 100%;
+        background: radial-gradient(ellipse at 50% 8%, #2d1050 0, #170726 55%, #0c0315 100%);
+        color: #ffdf9e; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; }
       #wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 40px; }
-      h1 { font-size: 20px; letter-spacing: .12em; margin: 0 0 4px; }
-      h1 span { color: #ff334f; }
-      p { color: #e39aa6; }
-      .card { border: 1px solid #702033; border-radius: 13px; padding: 16px 18px;
-        margin: 16px 0; background: linear-gradient(145deg,#300d17,#18080d); }
-      .card h2 { font-size: 15px; margin: 0 0 6px; }
+      h1 { font-size: 20px; letter-spacing: .12em; margin: 0 0 4px; color: #ffeec2; }
+      h1 span { color: #ffcf4d; }
+      p { color: #d9b26a; }
+      .card { border: 1px solid #5b2a8c; border-radius: 13px; padding: 16px 18px;
+        margin: 16px 0; background: linear-gradient(145deg,#33125a,#1a0830);
+        box-shadow: 0 0 22px rgba(150,90,255,.16); }
+      .card h2 { font-size: 15px; margin: 0 0 6px; color: #ffeec2; }
       a.go { display: inline-block; margin-top: 10px; padding: 12px 20px; border-radius: 10px;
-        background: #ff334f; color: #fff; font-weight: 700; text-decoration: none;
-        letter-spacing: .05em; }
-      a.safe { background: #2f8f5b; }
-      a.lab { background: #3d5afe; }
-      .small { font-size: 12px; color: #b56a79; }
-      code { color: #f0b9c2; }
+        background: #7a3fc4; color: #ffeec2; font-weight: 700; text-decoration: none;
+        letter-spacing: .05em; border: 1px solid #a06af0; }
+      a.safe { background: #2f8f5b; border-color: #55c98a; }
+      a.lab { background: #3d5afe; border-color: #7d92ff; }
+      .small { font-size: 12px; color: #a98a55; }
+      code { color: #f3d29a; }
     </style>
   </head>
   <body>
@@ -34,56 +36,71 @@
       <p>Three deliberate steps. Nothing touches kernel memory until step&nbsp;3.</p>
 
       <div class="card">
-        <h2>1 &mdash; Route lab (run this first)</h2>
-        <p class="small">Builds the WebKit primitive, then probes every candidate
-          kernel device and prints a table of <code>open OK</code> /
-          <code>kqfilter OK</code>. On 14.04 the old device node is absent from
-          the renderer sandbox, so this finds the replacement device the kernel stage
-          will use. It fires no trigger and writes no kernel byte.</p>
-        <a class="go lab" href="jb.html?log=1&amp;afterglow=lab&amp;v=1404v4">Run route lab</a>
+        <h2>1 &mdash; Route lab</h2>
+        <p class="small">The 14.04 door is <code>/dev/dce</code>. This step
+          enumerates candidate device nodes, tests open modes and kqueue filter
+          support, and reports which private kevent filters the dce cdev accepts
+          (the 14.04 set is &minus;16,&nbsp;&minus;17,&nbsp;&minus;19,
+          &nbsp;&minus;20&hellip;&minus;23; &minus;18 is not used). Read-only:
+          every kqueue is closed before its fd, so no knote is left dangling.</p>
+        <a class="go lab" href="jb.html?log=1&amp;afterglow=lab&amp;fw=14.04&amp;v=1404v11">Run route lab</a>
       </div>
 
       <div class="card">
         <h2>2 &mdash; Safe probe</h2>
         <p class="small">Builds the WebKit primitive, resolves libkernel stubs,
-          verifies every libc gadget byte-for-byte, and checks the 14.04 UAF route
-          (device or pipe+dup). It fires no trigger and writes no kernel byte.
-          A wrong userland offset stops with <code>GADGET-BAD</code>.</p>
-        <a class="go safe" href="jb.html?log=1&amp;afterglow=probe&amp;v=1404v4">Run safe probe</a>
+          verifies every libc gadget byte-for-byte, then dry-runs the 14.04
+          routes: the <b>pipe read end</b> (the live default) and the
+          <code>/dev/dce</code> door with its private kevent filters. It then
+          runs the 256-socket setsockopt spray and prints
+          <code>[wk-alt] media 14.02 gadget set (+0x4000): NN/15</code> so we can
+          see whether the media-pack WebKit offsets are real on this console.
+          It fires no trigger and writes no kernel byte. A wrong userland offset
+          stops with <code>GADGET-BAD</code>.</p>
+        <a class="go safe" href="jb.html?log=1&amp;afterglow=probe&amp;fw=14.04&amp;v=1404v11">Run safe probe</a>
       </div>
 
       <div class="card">
         <h2>3 &mdash; Live run (kernel + HEN)</h2>
-        <p class="small">Only after step&nbsp;1 or&nbsp;2 passes. This is the real
-          kernel stage. It uses the 14.04 kernel table and the official
-          <code>hen1404.bin</code>. Still experimental: the 14.04 kernel bug is not
-          publicly confirmed reachable.</p>
-        <a class="go" href="jb.html?log=1&amp;afterglow=run&amp;mode=kpstep&amp;g=drain:16&amp;g=drainsz:0x4000&amp;v=1404v4">Run live (HEN)</a>
+        <p class="small">Only after step&nbsp;2 passes. This is the real kernel
+          stage. The <b>/dev/dce door is the primary route</b>: open the node
+          once, arm a private kevent filter, close <b>that same fd</b> (the only
+          close that detaches the knote), spray, re-arm. The earlier misses were
+          the two-fd close, not the door. The media-pack <b>pipe route</b>
+          (<code>route=pipe</code>, short link <code>/rp</code>) stays as the
+          fallback. Either way it loads the 14.04 kernel table plus the official
+          <code>hen1404.bin</code>. <code>fw=14.04</code> is forced in the link so
+          the media-player delivery path does not depend on the user agent.
+          Still experimental.</p>
+        <a class="go" href="jb.html?log=1&amp;afterglow=run&amp;fw=14.04&amp;mode=kpstep&amp;g=drain:16&amp;g=drainsz:0x4000&amp;route=dce&amp;v=1404v19">Run live (HEN)</a>
       </div>
 
       <div class="card">
-        <h2>Extra &mdash; DCE / kevent filter probe (read-only)</h2>
-        <p class="small">Opens <code>/dev/dce</code>, then sweeps every private
+        <h2>Extra &mdash; DCE / kevent filter probe</h2>
+        <p class="small">Opens <code>/dev/dce</code> and sweeps every private
           <code>kevent</code> filter id (&minus;12&hellip;&minus;47, plus the
-          Hx1400 default &minus;18) and lists the ids the kernel accepts. Private
-          filters are numbered in registration order, so 14.04 may have moved the
-          one the dce lane needs. It builds the WebKit primitive, disarms each
-          kqueue before closing anything, writes no kernel byte and patches no
-          text. This is the empirical check, not a jailbreak.</p>
-        <a class="go" style="background:#3d5afe" href="jb.html?log=1&amp;afterglow=dceprobe&amp;v=1404v4">Run DCE probe</a>
+          Hx1400 default &minus;18) and lists the ids the kernel accepts. On 14.04
+          the useful set is &minus;16,&nbsp;&minus;17,&nbsp;&minus;19,
+          &nbsp;&minus;20&hellip;&minus;23. Read-only.</p>
+        <a class="go" style="background:#3d5afe" href="jb.html?log=1&amp;afterglow=dceprobe&amp;fw=14.04&amp;v=1404v11">Run DCE probe</a>
       </div>
 
       <div class="card">
         <h2>Tester &mdash; weak link scanner</h2>
         <p class="small">Census pass. Builds the WebKit primitive, then maps the
-          answer surface this process can reach: <code>/dev</code> nodes,
-          <code>open</code>/<code>ioctl</code> answers, the custom families
-          (92/100/165/568/652), kqueue, socket, sysctl by name and the blockpool
-          pair. Anything that answers outside the expected errno set prints as
-          <code>WEAK</code> and is repeated in the tail under
+          answer surface this process can reach: the custom families
+          (92/100/165/568/652), kqueue, socket, pipe and sysctl by name, plus the
+          <code>/dev</code> node census (allowed again now that the door is
+          <code>/dev/dce</code>). Anything that answers outside the expected errno
+          set prints as <code>WEAK</code> and is repeated in the tail under
           <code>=== CENSUS DONE ===</code>. Zero writes, no trigger.</p>
-        <a class="go lab" href="jb.html?log=1&amp;afterglow=tester&amp;v=1404v9">Run link tester</a>
+        <a class="go lab" href="jb.html?log=1&amp;afterglow=tester&amp;fw=14.04&amp;v=1404v15">Run link tester</a>
       </div>
+
+      <p class="small">Short links on the logger: <code>/r</code> live (dce),
+        <code>/rp</code> live pipe, <code>/rd</code> live dce, <code>/p</code>
+        probe, <code>/l</code> lab, <code>/d</code> dce probe, <code>/t</code>
+        tester.</p>
 
       <p class="small">If a step fails in WebKit, nothing was spent &mdash; reopen
         the browser and try again. Do not run the live step with unsaved work on
