@@ -52,11 +52,26 @@
     go();
   });
 
-  
   if (countEl) countEl.textContent =
     (labMode
       ? "Route lab ready. Probes devices on the console and prints a route table."
       : dceMode
         ? "DCE probe ready. Sweeps /dev/dce kevent filter ids (read-only)."
-        : "PhantomHEN ready. 14.04 kernel exploit loaded. Click to begin.");
+        : "PhantomHEN ready. 14.04 kernel exploit loaded. Launching...");
+
+  // The PS4 browser often swallows a tap on a styled button, and the console
+  // has no mouse hover. Give the page a beat, then navigate on its own. A
+  // manual tap still wins if it comes first.
+  let secs = COUNTDOWN_SEC > 0 ? COUNTDOWN_SEC : 1;
+  function tick() {
+    if (btn.disabled) return;
+    if (secs > 0) {
+      if (countEl) countEl.textContent = "[ LAUNCHING IN " + secs + " ]";
+      secs--;
+      setTimeout(tick, 1000);
+    } else {
+      go();
+    }
+  }
+  tick();
 })();
