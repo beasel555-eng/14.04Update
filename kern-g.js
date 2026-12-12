@@ -332,6 +332,21 @@ function shooter(gad) {
       pipeWhy = "pipe(42) has no libkernel stub";
       say("    [take] " + pipeWhy + "; trying pipe2(542) ...");
     }
+    if (pipeRv < 0) {
+      const p542 = findStub(542);
+      if (p542) {
+        wipe(pipeBuf, 8);
+        const rv2 = host().callAddr(p542, [pipeBuf.at, 0]).i32;
+        if (rv2 >= 0) {
+          pipeRv = rv2;
+          pipeApi = "pipe2";
+        } else {
+          pipeWhy += "; pipe2(542) rv=" + rv2 + " errno=" + host().errno();
+        }
+      } else {
+        pipeWhy += "; pipe2(542) has no libkernel stub";
+      }
+    }
         let pipeR, pipeW = -1;
     if (pipeRv >= 0) {
       pipeR = pipeBuf.dv.getInt32(0, true);
