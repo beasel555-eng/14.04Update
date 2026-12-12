@@ -18,6 +18,9 @@
   // ?payload=goldhen loads GoldHEN instead of the PhantomHEN HEN bin.
   const payload = qs.get("payload");
   if (payload) DEST += "&payload=" + encodeURIComponent(payload);
+  // The PS4 browser caches HTML hard. Stamp the jump so the run page, and every
+  // module it pulls, is a fresh URL on each launch.
+  DEST += "&cb=" + Date.now();
 
   const countEl = document.getElementById("count");
   const content = document.querySelector(".content");

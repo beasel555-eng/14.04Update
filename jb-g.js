@@ -1051,7 +1051,7 @@ let allDone = false,
       
       try {
         // PhantomHEN 14.04: pipe/kqueue kernel lane (no /dev/apm).
-        const ag = await import("./kern-g.js?v=phantomhen-pipe-2");
+        const ag = await import("./kern-g.js?v=" + Date.now());
         
         const agCtx = {
           p: p, callAddr: callAddr, bufAddr: bufAddr, errno: errno,

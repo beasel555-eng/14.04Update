@@ -212,7 +212,14 @@
 
   <script src="logger.js?v=phantomhen-live-1"></script>
   <script type="module">
-    import "./jb-g.js?v=phantomhen-1404b";
+    // Fixed ?v= strings go stale in the PS4 cache. A timestamp makes every
+    // load a new module URL, so the console can never run an old kern-g.
+    import("./jb-g.js?v=" + Date.now()).catch(function (e) {
+      var s = document.createElement("script");
+      s.type = "module";
+      s.src = "./jb-g.js?v=" + Date.now();
+      document.body.appendChild(s);
+    });
   </script>
 </body>
 </html>
