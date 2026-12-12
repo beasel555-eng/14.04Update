@@ -2,7 +2,7 @@
   "use strict";
 
   const COUNTDOWN_SEC = 0; 
-  let DEST = "launch.html?v=phantomhen-1404&log=1&stage=run&ag=apm&mode=kpstep&g=drain:16&g=drainsz:0x4000";
+  let DEST = "launch.html?v=phantomhen-1404&log=1&stage=run&lane=pipe&mode=kpstep";
 
   // ?lab=1 opens the self-diagnosing route lab instead of a live run.
   // ?route=dev&dev=/dev/x&filt=read pins a winning route for the real run.
@@ -15,6 +15,9 @@
     const vv = qs.get(k);
     if (vv) DEST += "&" + k + "=" + encodeURIComponent(vv);
   });
+  // ?payload=goldhen loads GoldHEN instead of the PhantomHEN HEN bin.
+  const payload = qs.get("payload");
+  if (payload) DEST += "&payload=" + encodeURIComponent(payload);
 
   const countEl = document.getElementById("count"); 
   const content = document.querySelector(".content");

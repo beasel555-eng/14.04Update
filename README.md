@@ -1,19 +1,25 @@
 # PhantomHEN — PS4 firmware 14.04
 
-> PlayStation 4 firmware **14.04** jailbreak host — WebKit RCE + APM kernel r/w chain.
+> PlayStation 4 firmware **14.04** jailbreak host — WebKit RCE + pipe/kqueue kernel r/w chain.
 
-**Primary target:** 14.04  
+**Primary target:** 14.04
 **Fallback:** 14.02 (offsets + `hen1402_184.bin`)
 
 ---
 
 ## What this is
 
-The PhantomHEN web host. Load `index.html` on the PS4 browser, run the chain, and the APM
-kernel lane (the proven 14.04 / `/dev/apm` path) opens the read/write primitive, patches the
-kernel, and relaunches the HEN payload.
+The PhantomHEN web host. Load `index.html` on the PS4 browser, run the chain, and the pipe/kqueue
+kernel lane opens the read/write primitive, patches the kernel, and injects the payload (HEN or
+GoldHEN).
 
-The engine is `apm-g.js` only. There is one stage: `stage=run`. No alternate kernel lane ships here.
+The kernel engine is `kern-g.js`. `/dev/apm` is gone — the free comes from a `pipe(42)` seed plus
+`kqueue`/`kevent`, with an IPv6 RTHDR spray. `/dev/dipsw` is an optional fallback that the pipe
+seed does not need. There is one stage: `stage=run`.
+
+The chain touches the kernel on purpose: the WebKit primitive gives a userland read/write proof,
+then `kern-g.js` converts it into kernel read/write, applies the 14.04 patchset, and starts the
+payload thread.
 
 ---
 
@@ -40,21 +46,28 @@ python server.py 8000
 ```
 
 Open the printed URL on the PS4 browser (FW 14.04). The server issues a session cookie for a
-keyed URL and writes the on-console log to `akatsuki_ag_log.txt` via `/ag_log`.
+keyed URL and appends every line to `phantomhen_live.log` via `/ag_log`.
 
 Windows: run `START_HEN_1404.bat` (defaults to port 8000).
 
-Optional Cloudflare tunnel:
+### Payload selection
 
-```bash
-set CF_TUNNEL=https://your-tunnel.trycloudflare.com
-python server.py 8000
-```
+- default → `hen1404.bin` (PhantomHEN 14.04 HEN)
+- `?payload=goldhen` → `goldhen.bin` (GoldHEN, 298,776 bytes)
+
+The choice is forwarded by `launch.js` and honored by `kern-g.js` at preflight.
+
+### Live logger
+
+`logger.js` captures stage output, console lines, uncaught errors and rejected promises, batches
+them, and POSTs to `/ag_log`. Open `live.html` (or the `[ LIVE LOG ]` link) to tail
+`phantomhen_live.log` in real time. The host must be running; on static GitHub Pages the POST
+simply 404s and the on-page console still works.
 
 ### GitHub Pages
 
-Serve the folder statically. Both `hen1404.bin` and `hen1402_184.bin`, plus `patchset.bin` and
-`probe.bin`, must be reachable next to the HTML/JS.
+Serve the folder statically. `hen1404.bin`, `hen1402_184.bin`, `goldhen.bin`, `patchset.bin` and
+`probe.bin` must be reachable next to the HTML/JS.
 
 ---
 
@@ -64,8 +77,10 @@ Serve the folder statically. Both `hen1404.bin` and `hen1402_184.bin`, plus `pat
 |---|---|
 | `index.html` | Landing page (PhantomHEN gate overlay) |
 | `launch.html` / `launch.js` | Execution + log page; imports `jb-g.js` |
-| `jb-g.js` | WebKit primitive setup and kernel-stage dispatch |
-| `apm-g.js` | APM kernel lane — read/write primitive, patch, HEN relaunch |
+| `live.html` | Live log viewer — tails `/ag_log` |
+| `logger.js` | Log capture + batched POST to `/ag_log` |
+| `jb-g.js` | WebKit primitive, userland r/w proof, kernel-stage dispatch |
+| `kern-g.js` | pipe/kqueue kernel lane — kernel r/w, patch, payload injection |
 | `core.js` | WebKit exploit primitives |
 | `mem.js` / `int64.js` | Memory helpers and 64-bit math |
 | `ps4_offsets.js` | Firmware offset tables (14.04 block present) |
@@ -73,7 +88,8 @@ Serve the folder statically. Both `hen1404.bin` and `hen1402_184.bin`, plus `pat
 | `probe.bin` | 24-byte preflight probe |
 | `hen1404.bin` | HEN payload for 14.04 (293,532 bytes) |
 | `hen1402_184.bin` | HEN payload for 14.02 / fallback |
-| `server.py` | Keyed local HTTP host + `/ag_log` sink |
+| `goldhen.bin` | GoldHEN payload (298,776 bytes) |
+| `server.py` | Keyed local HTTP host + `/ag_log` sink (`phantomhen_live.log`) |
 | `matrix.js` | Landing-page canvas effect |
 | `style.css` | Landing-page styles |
 
@@ -81,8 +97,9 @@ Serve the folder statically. Both `hen1404.bin` and `hen1402_184.bin`, plus `pat
 
 ## Credits
 
-- APM kernel lane — well0nez  
-- Kernel offset research — yxbxO  
-- 14.04 port & PhantomHEN — iDntUseModz  
+- WebKit substrate — raw13g, jordyidk (slopkit)
+- pipe/kqueue kernel lane — glycerin lineage
+- Kernel offset research — yxbxO
+- 14.04 port & PhantomHEN — iDntUseModz
 
 For research on hardware you own.

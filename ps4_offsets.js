@@ -608,7 +608,7 @@ PS4["14.00"] = Object.assign({}, PS4["13.52"], {
   fw_status:
     "state=14.00 " +
     "webkit=13.52-identical " +
-    "kernel=PhantomHEN (apm-UAF, own kernel stage) " +
+    "kernel=PhantomHEN (pipe/kqueue UAF, own kernel stage) " +
     "payload=hen.bin|goldhen.bin",
 
   k_stubs: undefined,

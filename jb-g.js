@@ -229,6 +229,7 @@ function finishUI(ok) {
 function mark(tag, detail) {
   lastMark = Date.now();
   const raw = detail;
+  try { if (window.PHLog) window.PHLog.push(tag, raw); } catch (eLog) {}
   detail = terse(detail);
 
   lines.push(
@@ -524,7 +525,9 @@ let allDone = false,
       ? "patchset.bin (PhantomHEN)"
       : "patches/" + (off.kpatch || fwKey.replace(".", "") + ".bin");
     const PAYLOAD_FILE = OWN_KERNEL_STAGE
-      ? "hen1404.bin|hen1402_184.bin (per fw)"
+      ? (String(params.get("payload") || "").toLowerCase() === "goldhen"
+          ? "goldhen.bin"
+          : "hen1404.bin|hen1402_184.bin (per fw)")
       : off.payload || "payload.bin";
     const needPatch = OWN_KERNEL_STAGE ? [] : ["k_sysent_661", "k_jmp_rsi"].filter(
       (k) => off[k] === undefined,
@@ -805,6 +808,44 @@ let allDone = false,
           .add32(off.wk_ArrayBuffer_m_contents_m_data),
       );
     }
+    // ---- full userland read/write proof (independent of the kernel stage) ----
+    try {
+      const rwBuf = new ArrayBuffer(0x40);
+      const rwDv = new DataView(rwBuf);
+      keepAlive.push(rwBuf, rwDv);
+      const rwAt = bufAddr(rwBuf);
+      const sentinel = new int64(0x11223344, 0x55667788);
+      p.write8(rwAt, sentinel);
+      p.write4(rwAt.add32(8), 0xaabbccdd);
+      const got8 = p.read8(rwAt);
+      const got4 = p.read4(rwAt.add32(8));
+      const viewOk =
+        rwDv.getUint32(0, true) === 0x11223344 &&
+        rwDv.getUint32(4, true) === 0x55667788 &&
+        rwDv.getUint32(8, true) === 0xaabbccdd;
+      const readOk =
+        (got8.low >>> 0) === 0x11223344 &&
+        (got8.hi >>> 0) === 0x55667788 &&
+        (got4 >>> 0) === 0xaabbccdd;
+      const rwOk = viewOk && readOk;
+      mark(
+        rwOk ? "DIAG USERLAND RW: PASS" : "DIAG USERLAND RW: FAIL",
+        "addr=" + rwAt + " view=" + viewOk + " read=" + readOk,
+      );
+      window.PH = {
+        p: p,
+        bufAddr: bufAddr,
+        read8: p.read8,
+        write8: p.write8,
+        read4: p.read4,
+        write4: p.write4,
+        webkitBase: webkitBase,
+        libkernelBase: libkernelBase,
+        log: function (t, d) { mark(t, d); },
+      };
+    } catch (eRW) {
+      mark("DIAG USERLAND RW: FAIL", "threw=" + ((eRW && eRW.message) || eRW));
+    }
     function put(dv, at, v) {
       if (typeof v === "number") {
         dv.setUint32(at, v >>> 0, true);
@@ -1003,8 +1044,8 @@ let allDone = false,
     if (params.get("stage")) {
       
       try {
-        // PhantomHEN 14.04 uses the proven APM kernel lane.
-        const ag = await import("./apm-g.js?v=phantomhen-1404");
+        // PhantomHEN 14.04: pipe/kqueue kernel lane (no /dev/apm).
+        const ag = await import("./kern-g.js?v=phantomhen-pipe-1");
         
         const agCtx = {
           p: p, callAddr: callAddr, bufAddr: bufAddr, errno: errno,
