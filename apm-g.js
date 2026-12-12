@@ -88,7 +88,7 @@ const PATCHES = [
 const STATE = { ctx: null, units: {}, clones: 0, base: null, stubs: {}, batch: undefined, retry: false };
 
 function host() {
-  if (!STATE.ctx) throw new Error("afterglow: no host installed");
+  if (!STATE.ctx) throw new Error("phantomhen: no host installed");
   return STATE.ctx;
 }
 
@@ -162,7 +162,7 @@ function findStub(num) {
 function sc(num) {
   const a = Array.prototype.slice.call(arguments, 1);
   const t = stubFor(num);
-  if (!t) throw new Error("afterglow: no libkernel stub for syscall " + num);
+  if (!t) throw new Error("phantomhen: no libkernel stub for syscall " + num);
   return host().callAddr(t, a);
 }
 
@@ -856,7 +856,7 @@ function teardown(k, kbase, ofs, devs, queues, room) {
   return false;
 }
 
-export function probeAfterglow(ctx) {
+export function probeHen(ctx) {
   STATE.ctx = ctx;
   const out = { ok: false, reasons: [] };
   const no = function (why) { out.reasons.push(why); };
@@ -1624,7 +1624,7 @@ async function attempt(ctx, opts) {
 
   iface.devs = shot.devs;
   iface.queues = shot.queues;
-  if (ctx.state) ctx.state.afterglow = iface;
+  if (ctx.state) ctx.state.hen = iface;
 
   say("[10] kernel interface is live -- " + shot.devs.length + " handles held open");
 
@@ -1820,7 +1820,7 @@ function diagSummary() {
   say("");
 }
 
-export async function runAfterglow(ctx, opts) {
+export async function runHen(ctx, opts) {
   const max = (opts && opts.tries) || 4;
   for (let n = 1; n <= max; n++) {
     const r = await attempt(ctx, opts);

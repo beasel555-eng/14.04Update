@@ -2,15 +2,15 @@
   "use strict";
 
   const COUNTDOWN_SEC = 0; 
-  let DEST = "launch.html?v=hen1404-v2&log=1&afterglow=run&mode=kpstep&g=drain:16&g=drainsz:0x4000";
+  let DEST = "launch.html?v=phantomhen-1404&log=1&stage=run&ag=apm&mode=kpstep&g=drain:16&g=drainsz:0x4000";
 
   // ?lab=1 opens the self-diagnosing route lab instead of a live run.
   // ?route=dev&dev=/dev/x&filt=read pins a winning route for the real run.
   const qs = new URLSearchParams(location.search);
   const labMode = !!qs.get("lab");
-  if (labMode) DEST = DEST.replace("afterglow=run", "afterglow=lab");
+  if (labMode) DEST = DEST.replace("stage=run", "stage=lab");
   const dceMode = !!qs.get("dce");
-  if (dceMode) DEST = DEST.replace("afterglow=run", "afterglow=dceprobe");
+  if (dceMode) DEST = DEST.replace("stage=run", "stage=dceprobe");
   ["route", "dev", "filt"].forEach(function (k) {
     const vv = qs.get(k);
     if (vv) DEST += "&" + k + "=" + encodeURIComponent(vv);

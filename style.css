@@ -1,333 +1,228 @@
-/* afterglow -- shared styling for the landing page and the run page.
+/* ══════════════════════════════════════════════════════════════════════
+   PhantomHEN — iDntUseModz | style.css
+   Futuristic / Akatsuki / PS4 jailbreak UI
+   ══════════════════════════════════════════════════════════════════════ */
 
-   The page kind sits on <html> (.landing / .run), never on <body>: jb.js owns
-   the body classes .log, .done and .fail and replaces them wholesale, so a
-   page-kind class on <body> would not survive the first state change. */
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { height:100%; overflow:hidden; }
 
-:root {
-  --bg: #100609;
-  --panel: #2a0c14;
-  --sunk: #210a10;
-  --line: #702033;
-
-  --fg: #ffe0e5;
-  --bright: #fff5f6;
-  --dim: #e39aa6;
-  --faint: #b56a79;
-
-  --ok: #ff334f;
-  --bad: #ff7185;
-  --warn: #ffd166;
-
-  --sans: "Segoe UI", system-ui, sans-serif;
-  --mono: Consolas, "DejaVu Sans Mono", monospace;
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html,
 body {
-  margin: 0;
-  padding: 0;
-  min-height: 100%;
-  background: var(--bg);
-  color: var(--fg);
-  font: 15px/1.45 var(--sans);
+  display:flex; align-items:center; justify-content:center;
+  font-family:"Courier New",Courier,monospace;
+  color:#00ff41; background:#000;
 }
 
-/* --- the bar at the top of both pages ----------------------------------- */
-
-#brand {
-  padding: 8px 10px;
-  border-bottom: 1px solid var(--line);
-  background: var(--panel);
-  text-align: center;
+/* ── matrix canvas ───────────────────────────────────────────────── */
+#matrix {
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  z-index:0; opacity:0.3;
 }
 
-#brand b {
-  color: var(--bright);
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  vertical-align: middle;
+/* ── scanline overlay ────────────────────────────────────────────── */
+.scanlines {
+  position:fixed; top:0; left:0;
+  width:100%; height:100%;
+  z-index:1; pointer-events:none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px, transparent 2px,
+    rgba(0,0,0,0.22) 2px, rgba(0,0,0,0.22) 3px
+  );
 }
 
-.byline {
-  position: fixed;
-  bottom: 9px;
-  left: 11px;
-  z-index: 9;
-  margin: 0;
-  color: var(--faint);
-  font: 11px/1 var(--mono);
-  letter-spacing: 0.06em;
+/* ── HUD corner brackets ─────────────────────────────────────────── */
+.hud-tl, .hud-tr, .hud-bl, .hud-br {
+  position:fixed; z-index:3; pointer-events:none;
+  width:48px; height:48px;
+  border-color:#cc0000; border-style:solid;
+  opacity:0.7;
+}
+.hud-tl { top:14px; left:14px;  border-width:2px 0 0 2px; }
+.hud-tr { top:14px; right:14px; border-width:2px 2px 0 0; }
+.hud-bl { bottom:14px; left:14px;  border-width:0 0 2px 2px; }
+.hud-br { bottom:14px; right:14px; border-width:0 2px 2px 0; }
+
+/* corner dots */
+.hud-tl::after, .hud-tr::after, .hud-bl::after, .hud-br::after {
+  content:''; position:absolute;
+  width:4px; height:4px; background:#cc0000; border-radius:50%;
+  box-shadow:0 0 6px #cc0000;
+  animation:dotPulse 2s ease-in-out infinite;
+}
+.hud-tl::after { top:-2px; left:-2px; }
+.hud-tr::after { top:-2px; right:-2px; }
+.hud-bl::after { bottom:-2px; left:-2px; }
+.hud-br::after { bottom:-2px; right:-2px; }
+@keyframes dotPulse { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+/* ── side data strips ────────────────────────────────────────────── */
+.hud-left-strip, .hud-right-strip {
+  position:fixed; top:50%; transform:translateY(-50%);
+  z-index:3; pointer-events:none;
+  display:flex; flex-direction:column; gap:12px;
+  font:9px/1 "Courier New",monospace;
+  letter-spacing:0.2em; color:#cc000055;
+}
+.hud-left-strip  { left:12px; align-items:flex-start; }
+.hud-right-strip { right:12px; align-items:flex-end; }
+.hud-left-strip  span, .hud-right-strip span {
+  animation:stripFlicker 3s step-start infinite;
+}
+.hud-left-strip  span:nth-child(2) { animation-delay:0.5s; }
+.hud-left-strip  span:nth-child(3) { animation-delay:1.0s; }
+.hud-left-strip  span:nth-child(4) { animation-delay:1.5s; }
+.hud-left-strip  span:nth-child(5) { animation-delay:2.0s; }
+.hud-right-strip span:nth-child(2) { animation-delay:0.3s; }
+.hud-right-strip span:nth-child(3) { animation-delay:0.9s; }
+.hud-right-strip span:nth-child(4) { animation-delay:1.4s; }
+.hud-right-strip span:nth-child(5) { animation-delay:1.8s; }
+@keyframes stripFlicker {
+  0%,80%,100%{opacity:0.3} 85%{opacity:0.9} 90%{opacity:0.3} 93%{opacity:0.8}
 }
 
-/* --- landing page ------------------------------------------------------- */
-
-.shell {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 34px;
-  min-height: calc(100vh - 38px);
-  padding: 28px 20px 46px;
+/* ── main card ───────────────────────────────────────────────────── */
+.content {
+  position:relative; z-index:2;
+  text-align:center;
+  padding:30px 36px 34px;
+  background:rgba(0,0,0,0.88);
+  border:1px solid #990000;
+  box-shadow:
+    0 0 0 1px #1a0000,
+    0 0 24px rgba(180,0,0,0.5),
+    0 0 80px rgba(180,0,0,0.12),
+    inset 0 0 40px rgba(0,0,0,0.7);
+  max-width:600px; width:92%;
 }
 
-.meme {
-  width: 260px;
-  max-width: 44vw;
-  height: auto;
+/* top scan line on card */
+.content::before {
+  content:'';
+  position:absolute; top:0; left:0; right:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#cc0000,transparent);
+  animation:topScan 2.5s ease-in-out infinite;
+}
+@keyframes topScan { 0%,100%{opacity:0.3} 50%{opacity:1} }
+
+/* ── main Akatsuki logo ──────────────────────────────────────────── */
+.main-logo {
+  width:80px; height:auto; margin-bottom:14px;
+  filter:drop-shadow(0 0 10px #cc000088) drop-shadow(0 0 24px #ff000044);
+  animation:mainLogoPulse 2.8s ease-in-out infinite;
+}
+@keyframes mainLogoPulse {
+  0%,100% { filter:drop-shadow(0 0 8px #cc000088) drop-shadow(0 0 20px #ff000033); }
+  50%     { filter:drop-shadow(0 0 20px #ff0000cc) drop-shadow(0 0 50px #ff000066); }
 }
 
-.panel {
-  width: 300px;
+/* ── glitch title ────────────────────────────────────────────────── */
+.title {
+  position:relative;
+  font:"Courier New",Courier,monospace;
+  font-size:clamp(1.6rem,5vw,2.4rem);
+  font-weight:900;
+  letter-spacing:0.26em;
+  text-transform:uppercase;
+  color:#ff0000;
+  text-shadow:0 0 10px #ff0000, 0 0 28px rgba(255,0,0,0.6), 0 0 60px rgba(255,0,0,0.25);
+  margin-bottom:4px;
+  animation:glitch 5s infinite;
 }
 
-.lede {
-  margin: 0 0 1.6em;
-  color: var(--dim);
-  font-size: 13px;
-  letter-spacing: 0.04em;
+.title::before, .title::after {
+  content:attr(data-text);
+  position:absolute; left:0; right:0; top:0; overflow:hidden;
+}
+.title::before {
+  color:#0ff; clip-path:inset(0 0 60% 0);
+  animation:glitch-top 5s infinite; opacity:0.5;
+}
+.title::after {
+  color:#ff0000; clip-path:inset(60% 0 0 0);
+  animation:glitch-bot 5s infinite; opacity:0.5;
+}
+@keyframes glitch {
+  0%,90%,100%{transform:none}
+  91%{transform:skewX(-2deg) translateX(3px)}
+  92%{transform:skewX(2deg)  translateX(-3px)}
+  93%{transform:none}
+  95%{transform:translateX(4px) skewX(1deg)}
+  97%{transform:translateX(-4px)}
+}
+@keyframes glitch-top {
+  0%,90%,100%{transform:none;clip-path:inset(0 0 70% 0)}
+  91%{transform:translateX(-5px);clip-path:inset(0 0 55% 0)}
+  93%{transform:translateX(5px); clip-path:inset(5% 0 60% 0)}
+}
+@keyframes glitch-bot {
+  0%,90%,100%{transform:none;clip-path:inset(70% 0 0 0)}
+  92%{transform:translateX(5px); clip-path:inset(60% 0 0 0)}
+  94%{transform:translateX(-5px);clip-path:inset(65% 0 0 5%)}
 }
 
-.pick {
-  margin: 0;
+/* ── brand line ──────────────────────────────────────────────────── */
+.brand-line {
+  font:"Courier New",monospace;
+  font-size:0.75rem;
+  color:#550000;
+  letter-spacing:0.15em;
+  margin-bottom:14px;
+}
+.brand-line .author {
+  color:#cc0000;
+  text-shadow:0 0 8px #cc000088;
 }
 
-.opt {
-  display: block;
-  margin-bottom: 8px;
-  padding: 11px 13px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--panel);
-  cursor: pointer;
+/* ── subtitle ────────────────────────────────────────────────────── */
+.subtitle {
+  color:#00ff41;
+  font-size:clamp(0.65rem,1.8vw,0.82rem);
+  letter-spacing:0.1em;
+  margin-bottom:16px;
+  text-shadow:0 0 6px rgba(0,255,65,0.7);
+  opacity:0.85;
 }
 
-.opt:hover {
-  border-color: #a43a50;
+/* ── status ──────────────────────────────────────────────────────── */
+.status {
+  color:#00ff41;
+  font-size:clamp(0.7rem,1.8vw,0.9rem);
+  letter-spacing:0.1em;
+  min-height:1.4em;
+  margin-bottom:18px;
+  text-shadow:0 0 8px rgba(0,255,65,0.9);
+  animation:blink-caret 1.2s step-end infinite;
 }
+@keyframes blink-caret { 0%,100%{opacity:1} 50%{opacity:0.6} }
 
-.opt input {
-  margin: 0 9px 0 0;
-  vertical-align: middle;
+/* ── start button ────────────────────────────────────────────────── */
+#startBtn {
+  position:relative; overflow:hidden;
+  background:transparent;
+  border:1px solid #cc0000;
+  color:#cc0000;
+  padding:12px 36px;
+  font:"Courier New",Courier,monospace;
+  font-size:clamp(0.75rem,1.8vw,0.95rem);
+  letter-spacing:0.26em;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:all 0.18s;
+  text-shadow:0 0 8px rgba(200,0,0,0.7);
+  box-shadow:0 0 12px rgba(200,0,0,0.25);
 }
-
-.opt span {
-  vertical-align: middle;
+#startBtn::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,#ff000030,transparent);
+  transform:translateX(-100%); transition:transform 0.5s;
 }
-
-/* The autostart switch is a different kind of choice from the payload
-   radios, so it sits apart from them rather than looking like a third one. */
-.opt-auto {
-  margin-top: 16px;
-  border-style: dashed;
-  background: none;
-  color: var(--dim);
-  font-size: 14px;
+#startBtn:hover::before { transform:translateX(100%); }
+#startBtn:hover, #startBtn:focus {
+  background:#cc000018; color:#ff0000;
+  box-shadow:0 0 28px rgba(220,0,0,0.7), 0 0 60px rgba(220,0,0,0.3);
+  border-color:#ff0000;
+  text-shadow:0 0 12px #ff0000;
+  outline:none;
 }
-
-.btn {
-  display: block;
-  width: 100%;
-  margin-top: 16px;
-  padding: 0.8em 1.4em;
-  border: 1px solid #8f263c;
-  border-radius: 13px;
-  background: #4a101d;
-  color: var(--ok);
-  font: 700 15px/1 var(--sans);
-  letter-spacing: 0.1em;
-  cursor: pointer;
-}
-
-.btn:hover,
-.btn:focus {
-  border-color: #ff334f;
-  outline: none;
-}
-
-.count {
-  margin: 12px 0 0;
-  min-height: 1.2em;
-  color: var(--ok);
-  font: 12px/1.2 var(--mono);
-  letter-spacing: 0.05em;
-}
-
-/* --- run page ----------------------------------------------------------- */
-
-/* Running: a spinner under the bar. jb.js switches the body to .done, .fail
-   or .log. */
-#spin {
-  position: fixed;
-  top: calc(50% + 20px);
-  left: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
-  border: 4px solid var(--line);
-  border-top-color: #ff334f;
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-#msg {
-  position: fixed;
-  top: 50%;
-  left: 0;
-  right: 0;
-  transform: translateY(-50%);
-  display: none;
-  text-align: center;
-  font-size: 16px;
-  letter-spacing: 0.5px;
-}
-
-#wrap {
-  padding: 0;
-}
-
-#state,
-#out {
-  display: none;
-}
-
-body.done #spin,
-body.fail #spin {
-  display: none;
-}
-
-body.fail #msg {
-  display: block;
-}
-
-body.done #msg {
-  display: block;
-  color: var(--ok);
-  font-weight: 700;
-  letter-spacing: 2px;
-}
-
-/* ?log=1 -- the full step log. The column is laid out with flex rather than
-   by subtracting the header height from 100vh: the log then keeps filling
-   the page whatever the strip above it ends up being. */
-body.log {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-
-body.log #spin,
-body.log #msg {
-  display: none;
-}
-
-body.log #wrap {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-height: 0;
-  padding: 14px 18px 30px;
-}
-
-body.log #state {
-  display: block;
-  margin: 0 0 8px;
-  font-size: 22px;
-  font-weight: 700;
-}
-
-body.log #out {
-  display: block;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: 13px;
-  background: var(--sunk);
-  font: 12px/1.45 var(--mono);
-  white-space: pre-wrap;
-}
-
-/* The live heap readout sits in the flow under the bar. Nothing on this page
-   scrolls the document itself -- the log has its own scroll box -- so it
-   stays in view without being positioned over the wordmark. */
-#ramBox {
-  overflow: hidden;
-  padding: 5px 10px;
-  border-bottom: 1px solid var(--line);
-  background: var(--sunk);
-  color: var(--ok);
-  font: 11px/1.4 var(--mono);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-/* The retry notice, raised by jb.js when the chain throws or stalls. */
-.notice {
-  margin: 1em 0;
-  padding: 0.7em 1em;
-  border: 2px solid #ff526b;
-  background: #3b1019;
-  color: #ff9aaa;
-  font: 700 20px/1.4 var(--sans);
-}
-
-.ok {
-  color: var(--ok);
-}
-
-.bad {
-  color: var(--bad);
-}
-
-.warn {
-  color: var(--warn);
-}
-
-code {
-  color: #f0b9c2;
-}
-
-/* Diamondz420 blue launch theme */
-#brand {
-  background: linear-gradient(180deg,#350d18,#210a10);
-  border-bottom-color:#8f263c;
-}
-#brand b { text-shadow:0 0 12px rgba(255,51,79,.55); }
-#brand b span { color:#ff334f; }
-.launch-shell {
-  min-height:calc(100vh - 70px);
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  text-align:center; padding:24px; gap:10px;
-}
-.launch-mark {
-  width:112px; height:112px; display:grid; place-items:center;
-  border-radius:50%; background:#3b101b; border:1px solid #8f263c;
-  color:#ff334f; font-size:34px; font-weight:900; letter-spacing:.08em;
-  box-shadow:0 0 34px rgba(255,51,79,.18);
-}
-.launch-shell h1 { margin:10px 0 0; color:#fff5f6; font-size:24px; }
-.launch-shell p { margin:0; color:#e39aa6; font:12px/1.5 Consolas,monospace; }
-.launch-track {
-  width:min(280px,80vw); height:4px; margin:18px 0 8px;
-  border-radius:9px; background:#501321; overflow:hidden;
-}
-.launch-track span {
-  display:block; width:40%; height:100%; border-radius:9px;
-  background:#ff334f; box-shadow:0 0 12px #ff334f;
-  animation:sg-progress 1.1s ease-in-out infinite alternate;
-}
-@keyframes sg-progress { from { transform:translateX(-15%); } to { transform:translateX(165%); } }

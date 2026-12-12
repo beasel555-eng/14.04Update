@@ -66,7 +66,7 @@ const FROM_LANDING = (function () {
 })();
 
 const SENT_HOME = (function () {
-  const want = params.get("afterglow");
+  const want = params.get("stage");
   if (!want || want === "probe" || params.get("ag") || FROM_LANDING) return false;
   try {
     
@@ -488,7 +488,7 @@ let allDone = false,
 
     
     
-    const OWN_KERNEL_STAGE = !!params.get("afterglow");
+    const OWN_KERNEL_STAGE = !!params.get("stage");
     const NEED_K = OWN_KERNEL_STAGE ? [] : [
       "k_idt_rsvd",
       "k_oid_kern_file",
@@ -521,10 +521,10 @@ let allDone = false,
     
     
     const KPATCH_FILE = OWN_KERNEL_STAGE
-      ? "patchset.bin (afterglow)"
+      ? "patchset.bin (PhantomHEN)"
       : "patches/" + (off.kpatch || fwKey.replace(".", "") + ".bin");
     const PAYLOAD_FILE = OWN_KERNEL_STAGE
-      ? "hen.bin|goldhen.bin (per ?mode)"
+      ? "hen1404.bin|hen1402_184.bin (per fw)"
       : off.payload || "payload.bin";
     const needPatch = OWN_KERNEL_STAGE ? [] : ["k_sysent_661", "k_jmp_rsi"].filter(
       (k) => off[k] === undefined,
@@ -1000,16 +1000,11 @@ let allDone = false,
       );
     }
 
-    if (params.get("afterglow")) {
+    if (params.get("stage")) {
       
       try {
-        const AG_PICK = params.get("ag");
-        const AG_URL = AG_PICK === "aio"
-          ? "./aio-g.js?v=aio-1404-2"
-          : AG_PICK === "apm"
-            ? "./apm-g.js?v=apm-1404-1"
-            : "./afterglow-g.js?v=dce-single-4";
-        const ag = await import(AG_URL);
+        // PhantomHEN 14.04 uses the proven APM kernel lane.
+        const ag = await import("./apm-g.js?v=phantomhen-1404");
         
         const agCtx = {
           p: p, callAddr: callAddr, bufAddr: bufAddr, errno: errno,
@@ -1018,19 +1013,19 @@ let allDone = false,
           stubAddr: stubAddr, off: off,
           prepareMany: prepareMany, runPrepared: runPrepared,
         };
-        if (params.get("afterglow") === "probe") {
-          ag.probeAfterglow(agCtx);
-        } else if (params.get("afterglow") === "lab" && ag.routeLab) {
+        if (params.get("stage") === "probe") {
+          ag.probeHen(agCtx);
+        } else if (params.get("stage") === "lab" && ag.routeLab) {
           ag.routeLab(agCtx);
-        } else if (params.get("afterglow") === "dceprobe" && ag.dceProbe) {
+        } else if (params.get("stage") === "dceprobe" && ag.dceProbe) {
           ag.dceProbe(agCtx);
-        } else if (params.get("afterglow") === "tester" && ag.linkScan) {
+        } else if (params.get("stage") === "tester" && ag.linkScan) {
           await ag.linkScan(agCtx);
         } else {
-          await ag.runAfterglow(agCtx, { tries: 8 });
+          await ag.runHen(agCtx, { tries: 8 });
         }
       } catch (agError) {
-        mark("AG-FAIL", agError && agError.message ? agError.message : String(agError));
+        mark("HEN-FAIL", agError && agError.message ? agError.message : String(agError));
       }
       allDone = true;
       finishUI(true);
@@ -1043,13 +1038,13 @@ let allDone = false,
       
       
       try {
-        history.replaceState(null, "", "index.html?afterglow=done");
+        history.replaceState(null, "", "index.html?stage=done");
       } catch (e) {}
       
       
       return;
     }
-    mark("JB-END", "afterglow is the kernel stage -- without afterglow= nothing runs here");
+    mark("JB-END", "no kernel stage selected -- nothing to run");
     allDone = true;
     try { if (mainArmed && mainMf && mainOrig && p) { p.write8(mainMf, mainOrig); mainArmed = false; } } catch (e) {}
     try { finishUI(false); } catch (e) {}

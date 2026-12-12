@@ -3,35 +3,33 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Diamond Mods - 14.04 APM</title>
+<title>PhantomHEN &mdash; 14.04</title>
 <style>
-html,body{height:100%;margin:0;background:#0a0110;color:#ffd76a;
-  font:16px/1.55 "Segoe UI",system-ui,sans-serif;display:grid;place-items:center}
-a{color:#ffd76a}
-.big{display:inline-block;margin:18px 0;padding:16px 30px;border-radius:12px;
-  background:linear-gradient(145deg,#7a3fc4,#3d1a6b);border:1px solid #b07bff;
-  color:#ffeec2;font-weight:800;font-size:20px;text-decoration:none}
-code{background:#ffffff14;padding:2px 6px;border-radius:4px}
+html,body{height:100%;margin:0;background:#000;color:#00ff41;
+  font:16px/1.55 "Courier New",monospace;display:grid;place-items:center}
+a{color:#ff1a1a;text-decoration:none}
+.big{display:inline-block;margin:18px 0;padding:15px 34px;
+  border:1px solid #cc0000;background:linear-gradient(145deg,#1a0000,#000);
+  color:#ff1a1a;letter-spacing:.22em;font-weight:800;font-size:18px;
+  text-shadow:0 0 10px #ff000088}
+.big:hover{background:#cc000022;box-shadow:0 0 22px #cc000066}
+h1{margin:0 0 4px;letter-spacing:.28em;color:#ff0000;
+  text-shadow:0 0 12px #ff0000,0 0 30px #ff000066;font-size:26px}
+p{margin:4px 0;color:#cc0000;font-size:13px;letter-spacing:.08em}
 </style>
 </head>
 <body>
 <div style="text-align:center;max-width:660px;padding:24px">
-  <h1 style="margin:0 0 6px;letter-spacing:.08em">DIAMOND MODS</h1>
-  <p style="margin:0 0 4px">14.04 APM lane</p>
-  <p id="st" style="opacity:.8">moving to the run page&hellip;</p>
-  <p><a class="big" id="go" href="../jb.html?log=1&amp;afterglow=run&amp;fw=14.04&amp;ag=apm&amp;v=gh1404apm">START</a></p>
-  <p style="opacity:.65;font-size:13px">if it sits here, tap START.
-  the page is meant to be purple with a gold log panel, not this one.</p>
+  <h1>PHANTOMHEN</h1>
+  <p>14.04 kernel exploit &mdash; moving to the run page&hellip;</p>
+  <p id="st" style="opacity:.7">if it sits here, tap START.</p>
+  <p><a class="big" id="go" href="../launch.html?v=phantomhen-1404&amp;log=1&amp;stage=run&amp;ag=apm&amp;mode=kpstep&amp;g=drain:16&amp;g=drainsz:0x4000">START</a></p>
 </div>
 <script>
 (function () {
-  var url = "../jb.html?log=1&afterglow=run&fw=14.04&ag=apm&v=gh1404apm";
+  var url = "../launch.html?v=phantomhen-1404&log=1&stage=run&ag=apm&mode=kpstep&g=drain:16&g=drainsz:0x4000";
   setTimeout(function () {
     try { location.replace(url); } catch (e) {}
-    setTimeout(function () {
-      var st = document.getElementById("st");
-      if (st) st.textContent = "tap START to continue";
-    }, 2500);
   }, 250);
 })();
 </script>
