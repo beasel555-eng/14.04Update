@@ -390,6 +390,12 @@ let allDone = false,
         mark("NONPS4-CORE", "error=" + String(e));
       }
 
+      // This is the expected path on a desktop browser: the WebKit primitive
+      // is PlayStation-only, so stop here instead of tripping the 45 s
+      // "exploit failed" watchdog.
+      try { clearInterval(watchdog); } catch (e) {}
+      mark("NONPS4-STOP", "desktop browser; open the keyed URL on the PS4");
+
       allDone = true;
       return;
     }

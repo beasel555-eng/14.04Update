@@ -284,12 +284,13 @@
         var s1=document.createElement("script"); s1.src="matrix.js?v=phantomhen-1404";
         document.body.appendChild(s1);
         s1.onload=function(){
-          var s2=document.createElement("script"); s2.src="launch.js?v=phantomhen-1404b";
+          var s2=document.createElement("script"); s2.src="launch.js?v=phantomhen-1404d";
           document.body.appendChild(s2);
         };
-        // Last-resort watchdog: if launch.js never runs, go straight to the run.
+        // Last-resort watchdog, console only: if launch.js never runs on a PS4,
+        // go straight to the run. Desktop browsers stay on this page.
         setTimeout(function(){
-          if(!document.getElementById("startBtn")){
+          if(/PlayStation/i.test(navigator.userAgent) && !document.getElementById("startBtn")){
             location.href="launch.html?v=phantomhen-1404&log=1&stage=run&lane=pipe&mode=kpstep";
           }
         }, 5000);
